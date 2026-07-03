@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M5 L3 — Actividad: DOM & Eventos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── VARIABLES ─── */
+    :root {
+      --ink:     #0b0b09;
+      --paper:   #f5f0e8;
+      --cream:   #ede8dc;
+      --gold:    #c8952a;
+      --gold-lt: #f0c040;
+      --rust:    #c0392b;
+      --slate:   #2c3e50;
+      --dim:     #7a7568;
+      --border:  #d5cfc2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── GRAIN TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: .6;
+    }
+
+    /* ─── MASTHEAD ─── */
+    header {
+      border-bottom: 3px double var(--ink);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 48px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .masthead-main {
+      padding: 36px 48px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: center;
+    }
+
+    .masthead-label {
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      line-height: 1.8;
+    }
+
+    .masthead-label strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .masthead-title-wrap {
+      text-align: center;
+      padding: 0 32px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .masthead-eyebrow {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .masthead-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3.5vw, 42px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    .masthead-subtitle {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 10px;
+      letter-spacing: .04em;
+    }
+
+    .masthead-right {
+      text-align: right;
+    }
+
+    .masthead-sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 48px;
+    }
+
+    .masthead-band {
+      text-align: center;
+      padding: 10px 48px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* ─── LAYOUT ─── */
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ─── INTRO GRID ─── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .intro-cell {
+      padding: 28px 32px;
+    }
+
+    .intro-cell:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .intro-cell-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Bug fix crítico — listas intro-cell */
+    .intro-cell ul { list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 6px; }
+    .intro-cell ul li { padding-left: 16px; position: relative; font-size: 13.5px; }
+    .intro-cell ul li::before { content: '—'; position: absolute; left: 0; color: var(--gold); font-size: 11px; top: 4px; line-height: 1; }
+
+    .intro-cell ol {
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      counter-reset: paso;
+    }
+
+    .intro-cell ol li {
+      counter-increment: paso;
+      padding-left: 28px;
+      position: relative;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .intro-cell ol li::before {
+      content: counter(paso);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      background: var(--gold);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── EXERCISE CARDS ─── */
+    .exercise-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--ink);
+      background: var(--paper);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .exercise-card-header {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exercise-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      line-height: 1;
+    }
+
+    .exercise-meta {
+      padding: 16px 24px;
+    }
+
+    .exercise-tag {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .exercise-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .exercise-body {
+      padding: 24px 28px;
+    }
+
+    .scenario {
+      font-style: italic;
+      color: var(--dim);
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    /* ─── REQ LIST (bug fix crítico — exactamente como especificado) ─── */
+    .req-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .req-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.6; }
+    .req-list li::before { content: '→'; position: absolute; left: 0; top: 3px; font-family: monospace; color: var(--gold); font-size: 12px; line-height: 1; }
+    .req-list li .detail { display: block; font-size: 12px; color: var(--dim); margin-top: 3px; font-style: italic; }
+
+    /* ─── HINT BOX ─── */
+    .hint-box {
+      background: #ede8dc;
+      border-left: 3px solid #c8952a;
+      padding: 12px 16px;
+      margin-top: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hint-box .hint-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .hint-box p {
+      color: var(--dim);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      text-align: center;
+      margin: 48px 0;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .divider-text {
+      position: relative;
+      display: inline-block;
+      background: var(--paper);
+      padding: 0 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .divider-double {
+      border: none;
+      border-top: 3px double var(--border);
+      margin: 48px 0;
+    }
+
+    /* ─── PROJECT FINAL ─── */
+    .project-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      background: #f9f5ec;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .project-header {
+      padding: 28px 32px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .project-badge {
+      background: var(--gold);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      white-space: nowrap;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .project-subtitle {
+      font-size: 13px;
+      color: var(--dim);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .project-body {
+      padding: 28px 32px;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: var(--dim);
+      margin-bottom: 24px;
+      line-height: 1.7;
+      font-style: italic;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-group {
+      margin-bottom: 24px;
+    }
+
+    .req-group-title {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── ENTREGA CARD ─── */
+    .entrega-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--slate);
+      margin-top: 48px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .entrega-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+    }
+
+    .entrega-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entrega-body {
+      padding: 24px 28px;
+    }
+
+    .repo-block {
+      background: var(--ink);
+      color: var(--gold-lt);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      border-radius: 2px;
+      line-height: 1.9;
+    }
+
+    .repo-block .repo-comment {
+      color: #5a6a5a;
+      font-size: 11px;
+    }
+
+    .entrega-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .entrega-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 13.5px;
+    }
+
+    .entrega-steps li::before {
+      content: counter(step);
+      background: var(--slate);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .entrega-steps code {
+      background: var(--cream);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    /* ─── INLINE CODE ─── */
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      background: var(--cream);
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--slate);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 3px double var(--border);
+      padding: 20px 48px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    /* ─── PRINT ─── */
+    @media print {
+      body::before { display: none; }
+      header { border-bottom: 2px solid #000; }
+      .masthead-top { color: #555; }
+      .exercise-card,
+      .project-card,
+      .entrega-card { break-inside: avoid; page-break-inside: avoid; }
+      .hint-box { background: #f0ece4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     MASTHEAD
+══════════════════════════════════════════════════ -->
+<header>
+  <div class="masthead-top">
+    <span>Talento Digital &nbsp;|&nbsp; Módulo 5 — Frontend</span>
+    <span>Junio 2026</span>
+    <span>Actividad Práctica</span>
+  </div>
+
+  <div class="masthead-main">
+    <div class="masthead-label">
+      <strong>Lección 3</strong>
+      Actividad Individual<br>
+      Frontend II — Semestre 2
+    </div>
+
+    <div class="masthead-title-wrap">
+      <div class="masthead-eyebrow">Módulo 5 &nbsp;·&nbsp; JavaScript en el Navegador</div>
+      <h1 class="masthead-title">Eventos y<br>Manipulación del DOM</h1>
+      <p class="masthead-subtitle">Construcción dinámica de interfaces con JavaScript puro</p>
+    </div>
+
+    <div class="masthead-label masthead-right">
+      <strong>Entrega: GitHub</strong>
+      Repositorio: m5-l3-dom<br>
+      Branch: main
+    </div>
+  </div>
+
+  <hr class="masthead-sep">
+  <div class="masthead-band">— Lección 3 · DOM &amp; Eventos —</div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════════ -->
+<main>
+
+  <!-- INTRO GRID -->
+  <section class="intro-grid">
+    <div class="intro-cell">
+      <div class="intro-cell-title">Objetivo de la lección</div>
+      <p style="font-size:13.5px; color:var(--dim); margin-bottom:14px; line-height:1.6;">
+        Al finalizar esta actividad, el alumno será capaz de manipular el DOM con JavaScript puro y responder a eventos del usuario para crear interfaces dinámicas e interactivas.
+      </p>
+      <ul>
+        <li>Selección de elementos con <code>querySelector</code> y <code>querySelectorAll</code></li>
+        <li>Lectura y modificación de atributos con <code>getAttribute</code> / <code>setAttribute</code></li>
+        <li>Gestión de clases con <code>classList</code> (add, remove, toggle, contains)</li>
+        <li>Creación dinámica de nodos con <code>createElement</code> y <code>appendChild</code></li>
+        <li>Aplicación de estilos inline vía <code>element.style</code></li>
+        <li>Registro de eventos con <code>addEventListener</code></li>
+        <li>Manejo de eventos: <code>click</code>, <code>blur</code>, <code>keydown</code>, <code>input</code>, <code>submit</code></li>
+        <li>Delegación de eventos y propagación (bubbling)</li>
+      </ul>
+    </div>
+
+    <div class="intro-cell">
+      <div class="intro-cell-title">Instrucciones generales</div>
+      <ol>
+        <li>Cada mini-ejercicio debe resolverse en un archivo <code>.html</code> separado, o bien en secciones bien delimitadas dentro de un único <code>index.html</code>.</li>
+        <li>Usa <strong>JavaScript puro</strong> (vanilla JS). No se permite jQuery, React, ni ningún framework.</li>
+        <li>Todo el código JS debe ir en una etiqueta <code>&lt;script&gt;</code> al final del <code>&lt;body&gt;</code>. No uses <code>onclick=""</code> en el HTML.</li>
+        <li>El proyecto final debe estar en su propio archivo <code>dashboard.html</code> con su propio <code>&lt;style&gt;</code> y <code>&lt;script&gt;</code>.</li>
+        <li>Sube tu trabajo a GitHub antes de la fecha de entrega y comparte el enlace del repositorio.</li>
+        <li>Nombra las variables y funciones en <strong>camelCase</strong> y en español o inglés, de forma descriptiva.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── MINI EJERCICIOS ─── -->
+  <div class="section-label">Mini Ejercicios &nbsp;(1 – 5)</div>
+
+  <div class="exercise-grid">
+
+    <!-- ══════════════════════════════════════
+         MINI 1 — Perfil de usuario dinámico
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">1</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; createElement &amp; appendChild</div>
+          <h2 class="exercise-title">Perfil de usuario dinámico</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Una red social necesita mostrar tarjetas de perfil generadas completamente desde JavaScript, sin tocar el HTML estático más allá de un contenedor vacío. Tu trabajo es construir esa tarjeta usando solo las APIs del DOM.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea un objeto <code>perfil</code> con las propiedades: <code>nombre</code>, <code>apellido</code>, <code>ocupacion</code>, <code>avatar</code> (URL de imagen placeholder, ej: <code>https://i.pravatar.cc/120</code>) y <code>habilidades</code> (array de al menos 4 strings).
+            <span class="detail">El objeto debe estar definido como una constante antes de cualquier manipulación del DOM.</span>
+          </li>
+          <li>
+            Usando <strong>solo</strong> <code>createElement</code> y <code>appendChild</code> — sin <code>innerHTML</code> en ninguna parte — construye en el DOM una tarjeta que contenga: foto de perfil, nombre completo, ocupación y una lista de habilidades.
+            <span class="detail">Cada nodo debe crearse con document.createElement y luego añadirse con appendChild o insertBefore.</span>
+          </li>
+          <li>
+            Aplica todos los estilos visuales de la tarjeta usando <code>element.style</code> directamente desde JS.
+            <span class="detail">No uses clases CSS para los estilos de la tarjeta. El ejercicio es practicar la API de style.</span>
+          </li>
+          <li>
+            Inserta la tarjeta dentro del div con <code>id="perfil-container"</code> ya existente en el HTML.
+            <span class="detail">El contenedor puede tener solo ese id y nada más en el HTML.</span>
+          </li>
+          <li>
+            La imagen debe tener su <code>src</code> asignado con <code>img.setAttribute('src', url)</code> y un <code>alt</code> descriptivo asignado del mismo modo.
+            <span class="detail">Practica la diferencia entre setAttribute y la asignación directa de propiedad.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Comienza creando el contenedor principal de la tarjeta (<code>const card = document.createElement('div')</code>), aplica sus estilos, y luego construye cada hijo (foto, nombre, habilidades) de la misma manera antes de insertar la card en el contenedor. Recuerda: <code>img.src = url</code> y <code>img.setAttribute('src', url)</code> son equivalentes en la mayoría de los casos, pero <code>getAttribute('src')</code> siempre devolverá el valor del atributo HTML, no la URL resuelta.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 2 — Galería de colores
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">2</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Eventos input / keydown</div>
+          <h2 class="exercise-title">Galería de colores interactiva</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Una herramienta de diseño web necesita un panel de previsualización de colores donde el diseñador pueda seleccionar colores con un picker nativo o escribir un código hex manualmente. Los cambios deben reflejarse en tiempo real.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea un input <code>type="color"</code> (picker nativo) y un input <code>type="text"</code> para ingresar el código hex manualmente (con placeholder <code>#c8952a</code>).
+            <span class="detail">Ambos inputs deben estar sincronizados entre sí.</span>
+          </li>
+          <li>
+            Muestra un div de preview grande (mínimo 200px de alto) que cambie su <code>background-color</code> en tiempo real cada vez que el picker cambia, usando el evento <code>input</code>.
+            <span class="detail">El cambio debe verse sin necesitar hacer clic en ningún botón.</span>
+          </li>
+          <li>
+            Cuando el usuario escribe en el text input y presiona <strong>Enter</strong> (evento <code>keydown</code> verificando <code>e.key === 'Enter'</code>), valida que el valor sea un hex válido (formato <code>#xxxxxx</code>) y actualiza el preview si lo es. Si no es válido, muestra un mensaje de error visible.
+            <span class="detail">Usa una RegEx para validar: /^#([0-9a-fA-F]{6})$/.test(valor)</span>
+          </li>
+          <li>
+            Muestra debajo del preview el código hex actual como texto y, si el color coincide con alguno de una lista predefinida de colores básicos (rojo, verde, azul, amarillo, negro, blanco, naranja, violeta — define tú el objeto de mapeo), muestra también el nombre del color.
+            <span class="detail">Actualiza estos textos cada vez que cambie el color, tanto desde el picker como desde el input de texto.</span>
+          </li>
+          <li>
+            Mantén ambos inputs sincronizados: al cambiar el picker, actualiza el text input; al cambiar el text input con un hex válido, actualiza el picker.
+            <span class="detail">Esto evita que el usuario tenga que copiar y pegar el valor entre los dos campos.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p><code>input.addEventListener('input', (e) =&gt; { const valor = e.target.value; })</code> te da el valor en tiempo real con cada keystroke o movimiento del picker. Para el picker de color, el valor siempre viene en formato <code>#rrggbb</code> en minúsculas. Considera usar una función manejadora compartida que ambos inputs llamen para actualizar el estado visual.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 3 — Lista de tareas DOM puro
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">3</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; classList &amp; remove()</div>
+          <h2 class="exercise-title">Lista de tareas con DOM puro</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          El clásico TODO list, pero esta vez construido desde cero sin ninguna librería. El desafío está en manejar correctamente la creación de nodos, la eliminación del DOM y el estado visual de las tareas de forma dinámica.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Implementa un input de texto y un botón "Agregar". Al hacer clic en el botón, o al presionar Enter dentro del input, crea un elemento <code>&lt;li&gt;</code> y añádelo a la lista de tareas.
+            <span class="detail">Usa addEventListener, no el atributo onclick en HTML.</span>
+          </li>
+          <li>
+            Cada <code>&lt;li&gt;</code> creado debe contener: el texto de la tarea, un botón "✓" para marcar como completada y un botón "✕" para eliminarla. Estos botones deben crearse también con <code>createElement</code>.
+            <span class="detail">Los botones deben estar dentro del li y cada uno con su propio addEventListener.</span>
+          </li>
+          <li>
+            Al hacer clic en "✓", agrega la clase <code>completada</code> al <code>&lt;li&gt;</code> y aplica un estilo de texto tachado (<code>text-decoration: line-through</code> vía CSS o classList). Un segundo clic puede desmarcarla (toggle).
+            <span class="detail">Usa classList.toggle('completada') para simplificar la lógica.</span>
+          </li>
+          <li>
+            Al hacer clic en "✕", elimina el <code>&lt;li&gt;</code> del DOM usando <code>elemento.remove()</code>.
+            <span class="detail">elemento.remove() es el método moderno. parentNode.removeChild(hijo) es la forma equivalente más antigua.</span>
+          </li>
+          <li>
+            Muestra un contador de tareas pendientes (no completadas) que se actualice automáticamente al agregar, completar o eliminar tareas.
+            <span class="detail">El contador debe recalcularse cada vez que cambia el estado de cualquier tarea.</span>
+          </li>
+          <li>
+            Si el usuario intenta agregar una tarea con el input vacío, muestra un mensaje de error visual modificando el estilo o la clase del input (borde rojo, texto de ayuda debajo).
+            <span class="detail">Usa classList.add('error') en el input y define la clase .error en CSS con el estilo deseado.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Crea una función <code>actualizarContador()</code> que cuente los <code>&lt;li&gt;</code> que no tienen la clase <code>completada</code> usando <code>document.querySelectorAll('li:not(.completada)')</code>. Llama a esta función después de cada operación (agregar, completar, eliminar). Para los botones dentro del <code>li</code>, recuerda que el listener puede referenciar el <code>li</code> padre con <code>btnEliminar.addEventListener('click', () =&gt; li.remove())</code>.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 4 — Validación de formulario
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">4</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; keyup / blur / submit</div>
+          <h2 class="exercise-title">Validación de formulario en tiempo real</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Un formulario de registro con feedback visual inmediato. El usuario no debe esperar a hacer clic en "Enviar" para saber si sus datos son válidos — los errores deben aparecer mientras escribe, creando una experiencia de usuario fluida y sin fricciones.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Implementa un formulario con los campos: nombre de usuario (min. 4 caracteres, solo letras y números), email (formato válido), contraseña (min. 8 caracteres) y confirmar contraseña.
+            <span class="detail">Crea el HTML de los inputs en el archivo; lo que se practica en JS es la validación y el feedback visual.</span>
+          </li>
+          <li>
+            Usa los eventos <code>keyup</code> (para validar mientras el usuario escribe) y <code>blur</code> (para validar cuando el campo pierde el foco) en cada campo.
+            <span class="detail">El evento blur es útil para mostrar errores solo cuando el usuario ya tocó un campo y lo abandonó.</span>
+          </li>
+          <li>
+            Debajo de cada campo, muestra un <code>&lt;span&gt;</code> de feedback creado dinámicamente con JS: rojo con el mensaje de error cuando el campo es inválido, verde con "✓ Correcto" cuando es válido.
+            <span class="detail">El span debe crearse con createElement y estar inicialmente vacío. Modifica su textContent y color según el estado.</span>
+          </li>
+          <li>
+            El botón de envío debe estar deshabilitado por defecto (<code>setAttribute('disabled', true)</code>) y solo activarse (<code>removeAttribute('disabled')</code>) cuando <strong>todos los campos sean válidos simultáneamente</strong>.
+            <span class="detail">Crea una función verificarFormulario() que compruebe el estado de todos los campos y active/desactive el botón.</span>
+          </li>
+          <li>
+            Al enviar el formulario, previene el comportamiento por defecto con <code>e.preventDefault()</code> y muestra un mensaje de éxito (puedes reemplazar el formulario con un div de confirmación o mostrarlo arriba del form).
+            <span class="detail">El mensaje de éxito debe ser amigable: "¡Registro exitoso! Bienvenido, [nombre de usuario]."</span>
+          </li>
+          <li>
+            Validaciones específicas: nombre de usuario solo letras/números con <code>/^[a-zA-Z0-9]+$/.test(valor)</code>, email con <code>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)</code>, contraseñas coinciden entre sí.
+            <span class="detail">Define cada regex como constante al inicio del script para reutilizarla.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Usa un objeto de estado para rastrear qué campos son válidos: <code>const estado = { usuario: false, email: false, contrasena: false, confirmar: false }</code>. Cada listener actualiza su propiedad en este objeto y llama a <code>verificarFormulario()</code>, que revisa si todos son <code>true</code> para activar el botón. Esto es mucho más limpio que releer el DOM para verificar cada campo.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 5 — Acordeón interactivo
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">5</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; classList.toggle &amp; generación dinámica</div>
+          <h2 class="exercise-title">Acordeón interactivo de FAQ</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Una sección de preguntas frecuentes sobre JavaScript con respuestas colapsables. El acordeón debe generarse completamente desde datos en JavaScript y comportarse de forma fluida: solo una respuesta visible a la vez.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Define un array de objetos <code>faqs</code> con al menos 5 preguntas sobre JavaScript. Cada objeto debe tener: <code>pregunta</code> (string) y <code>respuesta</code> (string con al menos 2 oraciones de explicación).
+            <span class="detail">Ejemplos de preguntas: ¿Qué es el hoisting? ¿Cuál es la diferencia entre var, let y const? ¿Qué es el event loop?</span>
+          </li>
+          <li>
+            Genera dinámicamente en el DOM el acordeón completo: cada item tiene un <code>&lt;button&gt;</code> de encabezado (con la pregunta) y un <code>&lt;div&gt;</code> con la respuesta, inicialmente oculto.
+            <span class="detail">Usa createElement y appendChild para cada item. El div de respuesta debe tener display:none inicial via style o una clase CSS.</span>
+          </li>
+          <li>
+            Al hacer clic en el encabezado, usa <code>classList.toggle('activo')</code> para mostrar u ocultar la respuesta correspondiente. La clase <code>.activo</code> en el div de respuesta debe cambiar el <code>display</code> a <code>block</code> (o usar <code>max-height</code> para una transición suave).
+            <span class="detail">Define la clase .activo en CSS: .respuesta.activo { display: block; }</span>
+          </li>
+          <li>
+            Implementa el comportamiento de acordeón exclusivo: al abrir una pregunta, cierra automáticamente todas las demás usando <code>document.querySelectorAll('.respuesta.activo')</code> para seleccionarlas y quitarles la clase.
+            <span class="detail">Cierra primero todas, luego abre la seleccionada. Esto garantiza que solo una esté abierta a la vez.</span>
+          </li>
+          <li>
+            Agrega un ícono indicador en el botón de encabezado (usa el texto <code>►</code> inicialmente) que cambie a <code>▼</code> cuando el ítem está abierto. Implementa esto con <code>classList.toggle</code> en el botón mismo.
+            <span class="detail">Puedes usar CSS con .boton-faq.activo::before { content: '▼'; } para manejar el ícono solo con CSS.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p><code>document.querySelectorAll('.respuesta.activo')</code> te devuelve un <code>NodeList</code> con todos los divs de respuesta actualmente abiertos. Puedes iterarlo con <code>forEach</code> para cerrarlos: <code>abiertos.forEach(el =&gt; el.classList.remove('activo'))</code>. Aplica la misma lógica para los botones con clase activo. Recuerda cerrar PRIMERO y luego abrir el item clickeado para que la lógica funcione correctamente cuando el usuario hace clic en uno ya abierto.</p>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /exercise-grid -->
+
+  <!-- ─── DIVIDER PROYECTO FINAL ─── -->
+  <div class="divider">
+    <span class="divider-text">— Proyecto Final —</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       PROYECTO FINAL — Dashboard Interactivo
+  ══════════════════════════════════════════════════════════ -->
+  <article class="project-card">
+    <div class="project-header">
+      <div class="project-badge">Proyecto Final</div>
+      <div>
+        <h2 class="project-title">Dashboard Interactivo</h2>
+        <p class="project-subtitle">Construido 100% con JavaScript puro — sin frameworks, sin innerHTML</p>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <p class="project-desc">
+        Construirás un panel de control (dashboard) funcional que integra todo lo aprendido en la lección: creación dinámica de nodos, manejo de eventos, manipulación de clases y estilos, y generación de contenido tabular desde datos. El archivo debe ser <code>dashboard.html</code> y funcionar de forma completamente autónoma.
+      </p>
+
+      <!-- GRUPO 1: Tarjetas de métricas -->
+      <div class="req-group">
+        <div class="req-group-title">1 · Tarjetas de métricas</div>
+        <ul class="req-list">
+          <li>
+            Crea un array de objetos <code>metricas</code> con al menos 4 elementos: usuarios activos, ventas del mes, visitas totales y tasa de conversión. Cada objeto debe tener: <code>titulo</code>, <code>valor</code> (número inicial), <code>unidad</code> y <code>icono</code> (un emoji o símbolo).
+            <span class="detail">Ejemplo: { titulo: 'Usuarios activos', valor: 1284, unidad: 'usuarios', icono: '👤' }</span>
+          </li>
+          <li>
+            Genera las 4 tarjetas completamente con <code>createElement</code> y <code>appendChild</code>. Deben estar en una cuadrícula de 2×2 (usando CSS Grid aplicado via <code>element.style</code> al contenedor).
+            <span class="detail">Cada tarjeta debe mostrar el ícono, el título, el valor numérico y la unidad. Aplica estilos visuales atractivos via element.style.</span>
+          </li>
+          <li>
+            Implementa un botón "Actualizar métricas" que genere números aleatorios razonables para cada métrica y actualice los valores en el DOM.
+            <span class="detail">Los nuevos valores deben ser coherentes: usuarios entre 800-2000, ventas entre 50000-200000, etc.</span>
+          </li>
+          <li>
+            Al actualizar, muestra una animación de color: verde si el nuevo valor es mayor que el anterior, rojo si es menor. Aplica el color al texto del valor via <code>element.style.color</code> y usa <code>setTimeout</code> para volver al color original después de 1.5 segundos.
+            <span class="detail">Guarda el valor anterior en el array de métricas para poder compararlo con el nuevo.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 2: Tabla de actividades -->
+      <div class="req-group">
+        <div class="req-group-title">2 · Tabla de últimas actividades</div>
+        <ul class="req-list">
+          <li>
+            Define un array de objetos <code>actividades</code> con al menos 6 registros. Cada objeto debe tener: <code>fecha</code>, <code>usuario</code>, <code>accion</code> y <code>estado</code> (valores posibles: "exitoso", "pendiente", "error").
+            <span class="detail">Ejemplo: { fecha: '2026-06-29', usuario: 'juanp', accion: 'Inicio sesión', estado: 'exitoso' }</span>
+          </li>
+          <li>
+            Genera la tabla dinámicamente con la estructura correcta: <code>&lt;table&gt;</code> → <code>&lt;thead&gt;</code> → <code>&lt;tr&gt;</code> → <code>&lt;th&gt;</code> (4 columnas), y <code>&lt;tbody&gt;</code> → una <code>&lt;tr&gt;</code> con 4 <code>&lt;td&gt;</code> por cada actividad del array.
+            <span class="detail">Cada elemento debe crearse con createElement. Es importante practicar la generación de estructura tabular completa desde JS.</span>
+          </li>
+          <li>
+            Aplica color de fondo al <code>&lt;td&gt;</code> del estado según su valor: verde claro para "exitoso", amarillo para "pendiente" y rojo claro para "error". Usa <code>element.style.backgroundColor</code>.
+            <span class="detail">Colores sugeridos: #d4edda (exitoso), #fff3cd (pendiente), #f8d7da (error)</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 3: Búsqueda y filtrado -->
+      <div class="req-group">
+        <div class="req-group-title">3 · Búsqueda en tiempo real</div>
+        <ul class="req-list">
+          <li>
+            Agrega un input de búsqueda sobre la tabla. Al escribir en él (evento <code>input</code>), filtra las filas de la tabla en tiempo real: muestra solo las <code>&lt;tr&gt;</code> del <code>&lt;tbody&gt;</code> cuyo contenido de texto incluya el término buscado.
+            <span class="detail">Usa row.style.display = 'none' para ocultar y row.style.display = '' para mostrar. No elimines ni recrees las filas.</span>
+          </li>
+          <li>
+            La búsqueda debe ser insensible a mayúsculas/minúsculas. Usa <code>.toLowerCase()</code> tanto en el término de búsqueda como en el texto de la fila para comparar.
+            <span class="detail">Usa row.textContent.toLowerCase().includes(termino.toLowerCase())</span>
+          </li>
+          <li>
+            Si la búsqueda no arroja resultados, muestra un mensaje visible dentro de la tabla: "No se encontraron resultados para '[término]'".
+            <span class="detail">Puedes usar una fila especial de "no resultados" que se muestre/oculte según corresponda.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 4: Agregar actividad -->
+      <div class="req-group">
+        <div class="req-group-title">4 · Agregar nueva actividad</div>
+        <ul class="req-list">
+          <li>
+            Implementa un botón "Agregar actividad". Al hacer clic, muestra un mini formulario inline (toggle de visibilidad con <code>classList.toggle('visible')</code>) con campos para: usuario, acción y estado (select con las 3 opciones).
+            <span class="detail">El formulario debe estar inicialmente oculto (display: none via CSS) y mostrarse al hacer clic en el botón.</span>
+          </li>
+          <li>
+            Al enviar el formulario (evento <code>submit</code> con <code>e.preventDefault()</code>), valida que usuario y acción no estén vacíos. Si están vacíos, muestra un mensaje de error. Si son válidos, crea una nueva fila en la tabla con los datos ingresados más la fecha actual.
+            <span class="detail">Usa new Date().toLocaleDateString('es-CL') para obtener la fecha actual formateada.</span>
+          </li>
+          <li>
+            Después de agregar exitosamente, cierra el formulario, limpia los campos (<code>input.value = ''</code>) y muestra brevemente un mensaje de confirmación: "Actividad agregada correctamente".
+            <span class="detail">Puedes mostrar el mensaje con un div que aparece 1 segundo y luego desaparece usando setTimeout y classList.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 5: Requisitos técnicos -->
+      <div class="req-group">
+        <div class="req-group-title">5 · Requisitos técnicos obligatorios</div>
+        <ul class="req-list">
+          <li>
+            El proyecto debe usar al menos <strong>3 tipos de evento distintos</strong>: <code>click</code>, <code>input</code> o <code>keyup</code>, y <code>submit</code>.
+            <span class="detail">Documenta brevemente en comentarios del código qué evento se usa en cada sección.</span>
+          </li>
+          <li>
+            No se permite el uso de <code>innerHTML</code> en ninguna parte del código. Todo el contenido debe crearse con <code>createElement</code>, <code>textContent</code> y <code>appendChild</code>.
+            <span class="detail">innerHTML está explícitamente prohibido para este proyecto. El objetivo es dominar la API de nodos del DOM.</span>
+          </li>
+          <li>
+            El código debe estar organizado en funciones con nombres descriptivos. Como mínimo: <code>inicializarDashboard()</code>, <code>generarTarjetas()</code>, <code>generarTabla()</code> y <code>actualizarMetricas()</code>.
+            <span class="detail">Estructura limpia y legible. Evita bloques de código de más de 20 líneas sin extraerlos a funciones.</span>
+          </li>
+          <li>
+            El dashboard debe verse razonablemente bien visualmente: usa colores, padding, bordes y tipografía coherentes definidos en un bloque <code>&lt;style&gt;</code>. La apariencia importa, aunque el foco es el JS.
+            <span class="detail">No necesitas que sea un diseño elaborado, pero sí que sea limpio, legible y funcional.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-box">
+        <div class="hint-label">Pista del proyecto</div>
+        <p>La clave para no perderse en un proyecto de este tamaño es dividirlo en etapas: (1) genera los datos de prueba, (2) construye las tarjetas, (3) construye la tabla, (4) agrega la búsqueda, (5) agrega el formulario, (6) implementa la actualización con color. Prueba cada etapa antes de continuar con la siguiente. Usa <code>console.log</code> intensivamente para verificar que los datos fluyen correctamente entre las funciones.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─── ENTREGA ─── -->
+  <div class="entrega-card">
+    <div class="entrega-header">
+      <h2 class="entrega-title">Instrucciones de entrega &nbsp;·&nbsp; GitHub</h2>
+    </div>
+    <div class="entrega-body">
+      <div class="repo-block">
+        <span class="repo-comment"># Datos del repositorio</span><br>
+        Repositorio: &nbsp;&nbsp;<strong>m5-l3-dom</strong><br>
+        Branch: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>main</strong><br>
+        Archivos: &nbsp;&nbsp;&nbsp;&nbsp;<strong>mini1.html … mini5.html + dashboard.html</strong><br>
+        <span class="repo-comment"># (o index.html con todos los ejercicios si prefieres un solo archivo)</span>
+      </div>
+
+      <ol class="entrega-steps">
+        <li>
+          Dentro de tu carpeta de trabajo, inicializa el repositorio Git:<br>
+          <code>git init</code>
+        </li>
+        <li>
+          Agrega todos los archivos al staging y crea el commit inicial:<br>
+          <code>git add .</code> &nbsp;→&nbsp; <code>git commit -m "feat: actividad lección 3 DOM"</code>
+        </li>
+        <li>
+          Crea un repositorio nuevo en <strong>github.com</strong> con el nombre exacto <code>m5-l3-dom</code>. Déjalo público y <em>sin</em> inicializar (sin README).
+        </li>
+        <li>
+          Conecta tu repositorio local con GitHub y sube el código:<br>
+          <code>git remote add origin https://github.com/TU_USUARIO/m5-l3-dom.git</code><br>
+          <code>git push -u origin main</code>
+        </li>
+        <li>
+          Verifica que todos los archivos aparezcan correctamente en GitHub y comparte el enlace del repositorio con tu docente.
+        </li>
+      </ol>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer>
+  Módulo 5 &nbsp;·&nbsp; Lección 3 &nbsp;·&nbsp; Talento Digital para Chile &nbsp;—&nbsp;
+  Ejercicios de práctica, no distribuir
+</footer>
+
+</body>
+</html>

@@ -40,17 +40,17 @@ export const render = (gestor) => {
         return `<div class="col"><div class="col-h">${titulo} (${tareas.length})</div>${cards}</div>`;
     }).join('');
 
-    document.querySelectorAll('.b-av').forEach(b => b.addEventListener('click', (gestor) => {
+    document.querySelectorAll('.b-av').forEach(b => b.addEventListener('click', () => {
         const t = gestor.buscar(Number(b.dataset.id));
         t?.avanzar();
         console.log(`↗ #${t?.id} → ${t?.estado}`);
-        render();
+        render(gestor);
     }));
-    document.querySelectorAll('.b-del').forEach(b => b.addEventListener('click', (gestor) => {
+    document.querySelectorAll('.b-del').forEach(b => b.addEventListener('click', () => {
         const id = Number(b.dataset.id);
         console.log(`🗑 Eliminada: "${gestor.buscar(id)?.titulo}"`);
         gestor.eliminar(id);
-        render();
+        render(gestor);
     }));
 }
 

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+   <div id="kb">
+    <div class="row">
+      <input id="kb-t" placeholder="Nueva tarea..." />
+      <select id="kb-c">
+        <option value="estudio">📚 Estudio</option>
+        <option value="tarea">📝 Tarea</option>
+        <option value="proyecto">🚀 Proyecto</option>
+      </select>
+      <select id="kb-p">
+        <option value="alta">🔴 Alta</option>
+        <option value="media" selected>🟡 Media</option>
+        <option value="baja">🟢 Baja</option>
+      </select>
+      <button class="btn-add" id="kb-btn">+ Agregar</button>
+    </div>
+    <div class="stats" id="kb-stats"></div>
+    <div class="cols"  id="kb-cols"></div>
+  </div>
+  
+    <script type="module" src="assets/js/script.js"></script>
+</body>
+</html>
